@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lakehouse Lens | Data Pipeline Quality Observatory</title>
+<meta name="description" content="Profile datasets, run data quality checks, detect volume anomalies and schema drift, and export a clean report. Built by Nour El Houda Bouajila.">
+<meta property="og:title" content="Lakehouse Lens">
+<meta property="og:description" content="A data pipeline quality observatory: profiling, checks, anomalies, schema drift and quarantine.">
+<meta property="og:image" content="og.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="glare" aria-hidden="true"></div>
+<header class="nav">
+  <a class="brand" href="#top">LAKEHOUSE<span>LENS</span></a>
+  <nav><a href="#console">Console</a><a href="#profile">Profile</a><a href="#drift">Schema drift</a><a href="#architecture">Architecture</a></nav>
+  <span class="pill"><i></i> Demo data, labelled</span>
+</header>
+
+<main id="top">
+<section class="hero">
+  <canvas id="nodes" aria-hidden="true"></canvas>
+  <p class="eyebrow">Data engineering / BI quality</p>
+  <h1>SEE BAD<br>DATA <em>BEFORE</em><br>THE DASHBOARD.</h1>
+  <p class="lede">Lakehouse Lens profiles a dataset, runs the checks a pipeline should run, quarantines the rows that fail, and shows exactly why. No silent nulls reaching a report.</p>
+  <div class="hero-actions">
+    <button id="runTop" class="cta">Run the pipeline</button>
+    <a class="ghost" href="#console">Open the console</a>
+  </div>
+  <div class="hero-stats">
+    <div><strong id="statScore">--</strong><span>quality score</span></div>
+    <div><strong id="statRows">--</strong><span>rows profiled</span></div>
+    <div><strong id="statQuarantine">--</strong><span>rows quarantined</span></div>
+  </div>
+</section>
+
+<section id="console" class="console reveal">
+  <div class="section-head">
+    <p class="eyebrow">01 / Pipeline console</p>
+    <h2>One run, every check visible.</h2>
+  </div>
+  <div class="toolbar">
+    <div class="datasets" role="tablist" aria-label="Dataset">
+      <button data-dataset="orders" class="active">Orders</button>
+      <button data-dataset="customers">Customers</button>
+      <button data-dataset="events">Product events</button>
+    </div>
+    <label class="upload">Upload your CSV<input id="csvUpload" type="file" accept=".csv,text/csv"></label>
+    <button id="runBtn" class="cta small">Run checks</button>
+  </div>
+  <p class="note" id="datasetNote">Demo dataset generated locally with known defects, so every failure below can be traced to a real row. Uploaded CSV files are parsed in your browser and never leave it.</p>
+
+  <ol class="stages" id="stages">
+    <li data-stage="ingest"><span>01</span><strong>Ingest</strong><small>read + type</small></li>
+    <li data-stage="validate"><span>02</span><strong>Validate</strong><small>rules + ranges</small></li>
+    <li data-stage="profile"><span>03</span><strong>Profile</strong><small>columns + volume</small></li>
+    <li data-stage="publish"><span>04</span><strong>Publish</strong><small>clean + quarantine</small></li>
+  </ol>
+
+  <div class="grid-main">
+    <article class="panel checks">
+      <div class="panel-head"><h3>Quality checks</h3><span id="checkSummary">Not run yet</span></div>
+      <ul id="checkList"></ul>
+    </article>
+    <article class="panel chart-panel">
+      <div class="panel-head"><h3>Daily volume</h3><span>bars = rows, dot = anomaly</span></div>
+      <canvas id="volumeChart" width="900" height="340" aria-label="Daily row volume chart"></canvas>
+      <p class="chart-read" id="chartRead">Run the pipeline to read volume by day.</p>
+    </article>
+  </div>
+
+  <div class="exports">
+    <button id="exportReport">Export JSON report</button>
+    <button id="exportClean">Download cleaned CSV</button>
+    <button id="exportQuarantine">Download quarantine CSV</button>
+  </div>
+</section>
+
+<section id="profile" class="reveal">
+  <div class="section-head"><p class="eyebrow">02 / Column profile</p><h2>What each column actually holds.</h2></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Column</th><th>Type</th><th>Nulls</th><th>Unique</th><th>Range / top value</th><th>Completeness</th></tr></thead>
+    <tbody id="profileBody"><tr><td colspan="6">Run the pipeline first.</td></tr></tbody>
+  </table></div>
+</section>
+
+<section id="drift" class="reveal">
+  <div class="section-head"><p class="eyebrow">03 / Schema drift</p><h2>Yesterday's contract, today's file.</h2></div>
+  <div class="drift-grid">
+    <article class="panel"><h3>Contract v1</h3><pre id="schemaV1"></pre></article>
+    <article class="panel accent-panel"><h3>Observed now</h3><pre id="schemaNow"></pre></article>
+    <article class="panel"><h3>Drift verdict</h3><ul id="driftList" class="drift-list"></ul></article>
+  </div>
+</section>
+
+<section class="reveal sql-section">
+  <div class="section-head"><p class="eyebrow">04 / Checks as SQL</p><h2>The same rules, ready for the warehouse.</h2></div>
+  <div class="panel"><div class="panel-head"><h3>Generated validation SQL</h3><button id="copySql" class="mini">Copy SQL</button></div>
+  <pre id="sqlOut" class="sql"></pre></div>
+</section>
+
+<section id="architecture" class="reveal">
+  <div class="section-head"><p class="eyebrow">05 / Architecture</p><h2>Small on purpose. Honest about scale.</h2></div>
+  <div class="arch">
+    <div><span>Browser console</span><p>Profiling, checks, anomaly detection and exports run locally. Uploaded files never leave the machine.</p></div>
+    <div><span>Python pipeline</span><p><code>pipeline.py</code> runs the same rule set from the command line and writes a JSON report plus quarantine CSV, ready for cron or CI.</p></div>
+    <div><span>Warehouse shape</span><p>Checks are emitted as SQL so the rules can move into dbt tests or a scheduled warehouse job without being rewritten.</p></div>
+    <div><span>Container</span><p>A Dockerfile packages the Python runner. No cloud account, no credentials, no paid service anywhere in the build.</p></div>
+  </div>
+</section>
+</main>
+<footer>
+  <strong>Lakehouse Lens</strong>
+  <span>Built by Nour El Houda Bouajila. Demo data is generated locally and labelled as demo.</span>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
