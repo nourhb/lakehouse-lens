@@ -1,5 +1,13 @@
 # Lakehouse Lens
 
+## Screenshots
+
+![lakehouse-lens-hero.png](screenshots/lakehouse-lens-hero.png)
+![lakehouse-lens-console.png](screenshots/lakehouse-lens-console.png)
+![lakehouse-lens-profile.png](screenshots/lakehouse-lens-profile.png)
+![lakehouse-lens-mobile.png](screenshots/lakehouse-lens-mobile.png)
+
+
 A data pipeline quality observatory by Nour El Houda Bouajila. It profiles a
 dataset, runs the checks a pipeline should run before anything reaches a
 dashboard, quarantines the rows that fail, and shows exactly why.
